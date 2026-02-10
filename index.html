@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You Be My Valentine? You💕</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #ff6b9d, #c44569, #f8b500, #ff9ff3);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            touch-action: none;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ff6b9d; z-index: 2000; display: flex;
+            flex-direction: column; justify-content: center; align-items: center; color: white;
+        }
+
+        .audio-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 30;
+        }
+
+        .control-panel {
+            background: rgba(255, 182, 193, 0.9);
+            padding: 12px 18px;
+            border-radius: 40px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.4);
+            border: 2px solid white;
+        }
+
+        .control-panel button {
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            color: #ff1493;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        #volLevel {
+            color: white;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 6s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            width: 85%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 2em;
+            color: white;
+            text-shadow: 0 0 20px #ff69b4;
+            margin-bottom: 1.5em;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+            align-items: center;
+        }
+
+        #yes, #no, .overlay-btn {
+            padding: 1em 2em;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 80%;
+            font-weight: bold;
+        }
+
+        #yes {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            z-index: 100;
+            /* Smooth growing effect */
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #no {
+            background: white;
+            color: #ff1493;
+            position: relative;
+            z-index: 99;
+            transition: left 0.2s ease, top 0.2s ease;
+        }
+
+        .celebration {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 15;
+        }
+
+        .message {
+            font-size: 2.5em;
+            color: white;
+            text-shadow: 0 0 30px #ff1493;
+            margin-bottom: 0.5em;
+        }
+
+        .cute-img {
+            width: 200px;
+            border-radius: 20px;
+            margin: 1em;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h1 style="margin-bottom: 20px;">For You 💕</h1>
+        <button onclick="startApp()" class="overlay-btn" style="width: auto; background: white; color: #ff4d6d;">Open Surprise 🎁</button>
+    </div>
+
+    <div class="audio-controls">
+        <div class="control-panel">
+            <button id="playPauseBtn">⏸</button>
+            <button id="volDown">💗-</button>
+            <span id="volLevel">30%</span>
+            <button id="volUp">💗+</button>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="yours.mp3" type="audio/mpeg">
+        <source src="https://www.soundjay.com/misc/sounds/cat-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="jumpSound"><source src="https://www.soundjay.com/buttons_c2026/sounds/button-5.mp3" type="audio/mpeg"></audio>
+    <audio id="magicChime"><source src="https://www.soundjay.com/misc/sounds/magic-chime-01.mp3" type="audio/mpeg"></audio>
+
+    <div class="hearts" id="hearts"></div>
+    
+    <div class="container" id="questionBox">
+        <h1>Will you be my Valentine ? 💖</h1>
+        <div class="buttons">
+            <button id="yes">Yes 💕</button>
+            <button id="no">No 😏</button>
+        </div>
+    </div>
+       
+    <div class="celebration" id="celebration">
+        <h1 class="message">Yay! I knew it! ❤️</h1>
+        <p style="color: white; margin-bottom: 1em;">You're the My best! Love you cutie!</p>
+        <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMTMwNm1vMDIzYmxrMjRjb2hqM3MwOTJ4M2ZlanltbTh1bG9idDZtYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDJ9IbxxvDUQM/giphy.gif" class="cute-img">
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const volUp = document.getElementById('volUp');
+        const volDown = document.getElementById('volDown');
+        const volLevel = document.getElementById('volLevel');
+        const jumpSound = document.getElementById('jumpSound');
+        const magicChime = document.getElementById('magicChime');
+        const noBtn = document.getElementById('no');
+        const yesBtn = document.getElementById('yes');
+        let yesScale = 1;
+
+        function startApp() {
+            document.getElementById('overlay').style.display = 'none';
+            bgMusic.volume = 0.3;
+            bgMusic.play();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+        }
+
+        playPauseBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                playPauseBtn.innerHTML = '⏸';
+            } else {
+                bgMusic.pause();
+                playPauseBtn.innerHTML = '▶';
+            }
+        });
+
+        volUp.addEventListener('click', () => {
+            if (bgMusic.volume < 0.95) {
+                bgMusic.volume += 0.1;
+                updateVolText();
+            }
+        });
+
+        volDown.addEventListener('click', () => {
+            if (bgMusic.volume > 0.05) {
+                bgMusic.volume -= 0.1;
+                updateVolText();
+            }
+        });
+
+        function updateVolText() {
+            volLevel.innerHTML = Math.round(bgMusic.volume * 100) + '%';
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = ['❤️','💖','💕','💗','💝'][Math.floor(Math.random()*5)];
+            heart.style.left = Math.random() * 100 + '%';
+            document.getElementById('hearts').appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 400);
+
+        // --- THE CHANGE IS HERE ---
+        function escape() {
+            jumpSound.currentTime = 0;
+            jumpSound.play();
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = Math.random() * maxX + 'px';
+            noBtn.style.top = Math.random() * maxY + 'px';
+            
+            // This makes the Yes button bigger every time No is touched
+            yesScale += 0.5; // Changed from 0.2 to 0.5 for a bigger jump
+            yesBtn.style.transform = `scale(${yesScale})`;
+        }
+
+        noBtn.addEventListener('mouseover', escape);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); escape(); });
+
+        function sayLoveYou() {
+            const speech = new SpeechSynthesisUtterance();
+            speech.text = "I love you !";
+            speech.rate = 0.9;
+            speech.pitch = 1.2;
+            window.speechSynthesis.speak(speech);
+        }
+
+        yesBtn.addEventListener('click', () => {
+            magicChime.play();
+            sayLoveYou();
+            document.getElementById('questionBox').classList.add('hidden');
+            document.getElementById('celebration').style.display = 'flex';
+            setInterval(createHeart, 100); 
+        });
+    </script>
+</body>
+</html>
